@@ -300,9 +300,21 @@ function mountSteady({ root = document, source, mode = 'live', manual = false, c
     source.onError((e) => showError(e && e.message ? e.message : String(e)));
     if (typeof source.onStream === 'function') {
         source.onStream((stream) => {
-            els.preview.srcObject = stream;
+            const video = els.preview;
+            video.srcObject = stream;
+            // Autoplay policy needs both of these set on the element itself,
+            // not just the attributes in the markup.
+            video.muted = true;
+            video.playsInline = true;
+            // Show the element only once a stream is attached: a video with no
+            // source paints a black rectangle over the panel.
+            video.classList.add('has-stream');
             els.previewEmpty.hidden = true;
-            els.preview.play().catch(() => {});
+            const play = () => {
+                video.play().catch((err) => console.info('[steady] preview play failed:', err && err.message));
+            };
+            if (video.readyState >= 2) play();
+            else video.addEventListener('loadeddata', play, { once: true });
         });
     }
 

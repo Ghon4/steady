@@ -122,7 +122,11 @@ h1 {
     background: #070a0e;
     transform: scaleX(-1);
 }
-#preview:not([srcObject]) { visibility: hidden; }
+/* The preview stays invisible until a stream is actually attached (the
+   .has-stream class is added by the renderer). A CSS attribute selector cannot
+   test srcObject, which is a property and never an attribute. */
+#preview { opacity: 0; transition: opacity 160ms linear; }
+#preview.has-stream { opacity: 1; }
 
 .preview-empty {
     position: absolute;
