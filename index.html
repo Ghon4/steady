@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+    <title>Steady</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+    <header class="top">
+        <div class="brand">
+            <span class="mark" aria-hidden="true"></span>
+            <div class="brand-text">
+                <h1>Steady</h1>
+                <p class="tagline">A calm-down game that only counts when your body actually calms down.</p>
+            </div>
+        </div>
+        <div class="chips">
+            <span id="mode-chip" class="chip">Live signal</span>
+            <span id="status-chip" class="chip chip-idle">Idle</span>
+        </div>
+    </header>
+
+    <main class="grid">
+        <section class="panel camera" aria-label="Camera">
+            <div class="stage">
+                <video id="preview" playsinline muted autoplay></video>
+                <canvas id="sim-wave" class="sim-wave" hidden></canvas>
+                <div id="preview-empty" class="preview-empty">
+                    <p>Camera preview appears here.</p>
+                    <p class="small">Sit back far enough that your face and upper chest are both in frame.</p>
+                </div>
+            </div>
+            <div class="camera-foot">
+                <div class="pulse">
+                    <span class="label">pulse</span>
+                    <span id="pulse" class="value">--</span>
+                    <span class="unit">bpm</span>
+                </div>
+                <p id="validation" class="hint">Waiting for the first reading.</p>
+            </div>
+        </section>
+
+        <section class="panel play" aria-label="Game">
+            <div class="rate">
+                <div class="rate-main">
+                    <span id="breathing" class="big">--</span>
+                    <span class="unit">breaths / min</span>
+                </div>
+                <div class="gauge">
+                    <div class="gauge-track">
+                        <div class="gauge-band"></div>
+                        <div id="gauge-marker" class="gauge-marker"></div>
+                    </div>
+                    <div class="gauge-labels">
+                        <span>4</span><span class="band-label">6 - 12 is steady</span><span>16</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="meter">
+                <div class="meter-head">
+                    <span>steady</span>
+                    <span id="meter-pct">0%</span>
+                </div>
+                <div class="meter-track">
+                    <div id="meter-fill" class="meter-fill"></div>
+                </div>
+            </div>
+
+            <div class="timer" aria-label="Time left">
+                <div class="timer-row">
+                    <span id="clock" class="clock">2:00</span>
+                    <span class="clock-label">left</span>
+                </div>
+                <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+            </div>
+
+            <div id="distraction" class="distraction quiet">
+                <p class="d-label" id="d-label">Quiet</p>
+                <p id="d-message" class="d-message">Nothing to shake you yet.</p>
+            </div>
+
+            <div class="controls">
+                <button id="btn-start" class="primary">Start</button>
+                <button id="btn-stop" disabled>Stop</button>
+                <button id="btn-reset" disabled>Reset</button>
+            </div>
+            <p id="error" class="error" hidden></p>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <p>Wellness exercise, not a medical device. Nothing here diagnoses or treats anything.</p>
+    </footer>
+</div>
+
+<div id="setup" class="overlay" hidden>
+    <div class="sheet">
+        <h2>Two ways in</h2>
+        <p class="sheet-lead">Steady reads your breathing rate and pulse from the camera through the Presage SmartSpectra SDK.</p>
+        <label for="api-key">SmartSpectra API key</label>
+        <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste the key from physiology.presagetech.com">
+        <p class="small">The key stays on this machine, in this app's local storage. It is never sent anywhere except Presage's own SDK.</p>
+        <div class="sheet-actions">
+            <button id="btn-save-key" class="primary">Save key and continue</button>
+            <button id="btn-demo" class="ghost">Run in demo mode (simulated signal)</button>
+        </div>
+        <p id="setup-error" class="error" hidden></p>
+    </div>
+</div>
+
+<div id="summary" class="overlay" hidden>
+    <div class="sheet">
+        <h2 id="summary-title">Session over</h2>
+        <p id="summary-lead" class="sheet-lead"></p>
+        <dl class="stats">
+            <div><dt>time in the band</dt><dd id="s-band">--</dd></div>
+            <div><dt>distractions survived</dt><dd id="s-survived">--</dd></div>
+            <div><dt>biggest pulse jump</dt><dd id="s-pulse">--</dd></div>
+            <div><dt>measurement used</dt><dd id="s-credits">--</dd></div>
+        </dl>
+        <div class="sheet-actions">
+            <button id="btn-again" class="primary">Play again</button>
+            <button id="btn-close-summary" class="ghost">Close</button>
+        </div>
+    </div>
+</div>
+
+<script src="dist/renderer.bundle.js"></script>
+</body>
+</html>
