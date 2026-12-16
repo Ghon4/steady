@@ -145,6 +145,15 @@ async function runReadiness(apiKey) {
         }
     })();
     const result = await probeInFlight;
+    // Release the probe's hold on the camera immediately: a probe left alive
+    // keeps the device (and the native graph) and the real session then never
+    // starts. Only the answer is cached, never the instance.
+    if (probeSdk) {
+        const dying = probeSdk;
+        probeSdk = null;
+        probeKey = null;
+        try { await dying.destroy(); } catch { /* already gone */ }
+    }
     if (result.verdict === 'ready') probeReady = { key: apiKey, at: Date.now(), result };
     return result;
 }

@@ -7,6 +7,7 @@
 
 const {
     SmartSpectraSDK,
+    ProcessingStatus,
     breathingMetrics,
     cardioMetrics,
 } = require('@smartspectra/node-sdk/renderer');
@@ -19,6 +20,25 @@ function createSdkSource({ apiKey, onLog = () => {} } = {}) {
 
     const handlers = { reading: [], status: [], validation: [], error: [], stream: [] };
     let sdk = null;
+
+    // Live diagnostics, so the screen can show what the SDK is actually doing
+    // instead of leaving us to guess from a silent panel.
+    const STATUS_NAMES = Object.fromEntries(
+        Object.entries(ProcessingStatus).map(([k, v]) => [v, k.replace(/^k/, '')]),
+    );
+    const diag = {
+        status: 'uninitialized',
+        frames: 0,
+        metrics: 0,
+        frameTimes: [],
+        metricTimes: [],
+    };
+
+    function rate(list, nowMs, windowMs = 2000) {
+        const cutoff = nowMs - windowMs;
+        while (list.length > 0 && list[0] < cutoff) list.shift();
+        return Math.round((list.length / windowMs) * 1000 * 10) / 10;
+    }
 
     function emit(kind, payload) {
         handlers[kind].forEach((fn) => {
@@ -40,6 +60,8 @@ function createSdkSource({ apiKey, onLog = () => {} } = {}) {
         });
 
         sdk.on('metrics', (buf) => {
+            diag.metrics += 1;
+            diag.metricTimes.push(performance.now());
             try {
                 emit('reading', extractReading(decodeMetrics(buf), Date.now()));
             } catch (err) {
@@ -47,7 +69,17 @@ function createSdkSource({ apiKey, onLog = () => {} } = {}) {
             }
         });
         sdk.on('validationStatus', (code, timestampUs, hint) => emit('validation', { code, hint }));
-        sdk.on('processingStatus', (status) => emit('status', status));
+        sdk.on('processingStatus', (status) => {
+            diag.status = STATUS_NAMES[status] || `Status(${status})`;
+            emit('status', status);
+        });
+        // Fired by the frame pump for every frame it hands to the SDK. Counting
+        // these is the only honest way to know the real frame rate.
+        sdk.on('frameSentThrough', (sent) => {
+            if (!sent) return;
+            diag.frames += 1;
+            diag.frameTimes.push(performance.now());
+        });
         sdk.on('error', (code, message, retryable) => emit('error', { code, message, retryable }));
         sdk.on('streamAvailable', (stream) => emit('stream', stream));
         return sdk;
@@ -82,7 +114,19 @@ function createSdkSource({ apiKey, onLog = () => {} } = {}) {
             await ensure().start();
         },
 
+        diagnostics() {
+            const now = performance.now();
+            return {
+                status: diag.status,
+                fps: rate(diag.frameTimes, now),
+                metricsPerSec: rate(diag.metricTimes, now),
+                frames: diag.frames,
+                metrics: diag.metrics,
+            };
+        },
+
         async stop() {
+            diag.status = 'idle';
             if (!sdk) return;
             const dying = sdk;
             sdk = null;

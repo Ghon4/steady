@@ -32,6 +32,7 @@ function mountSteady({ root = document, source, mode = 'live', manual = false, c
         statusChip: $('status-chip'),
         modeChip: $('mode-chip'),
         validation: $('validation'),
+        diag: $('diag'),
         error: $('error'),
         btnStart: $('btn-start'),
         btnStop: $('btn-stop'),
@@ -121,6 +122,19 @@ function mountSteady({ root = document, source, mode = 'live', manual = false, c
         els.error.textContent = '';
     }
 
+    // The diagnostic line is deliberately plain: SDK status, real frame rate
+    // into the SDK, and how many metric packets are coming back. If a session
+    // ever looks stuck again, this says which of the three is the problem.
+    function paintDiagnostics() {
+        if (!els.diag) return;
+        if (typeof source.diagnostics !== 'function') {
+            els.diag.textContent = 'simulated signal';
+            return;
+        }
+        const d = source.diagnostics();
+        els.diag.textContent = `sdk ${d.status} - ${d.fps} fps - ${d.metricsPerSec} metrics/s`;
+    }
+
     function setMode(label, simulated) {
         els.modeChip.textContent = label;
         els.modeChip.className = `chip ${simulated ? 'chip-sim' : 'chip-live'}`;
@@ -179,9 +193,15 @@ function mountSteady({ root = document, source, mode = 'live', manual = false, c
         return state;
     }
 
+    let lastDiagPaint = 0;
     function loop() {
         frame = requestAnimationFrame(loop);
-        tick(clock());
+        const now = clock();
+        tick(now);
+        if (now - lastDiagPaint > 500) {
+            lastDiagPaint = now;
+            paintDiagnostics();
+        }
     }
 
     function startLoop() {
@@ -234,6 +254,10 @@ function mountSteady({ root = document, source, mode = 'live', manual = false, c
             if (!started) els.btnStart.disabled = false;
         }
         started = true;
+        // The engine has to be armed once the source is live, otherwise the
+        // session never begins: the panel shows readings but the clock and the
+        // meter never move.
+        engine.start(clock());
         els.btnStart.disabled = true;
         els.btnStop.disabled = false;
         els.btnReset.disabled = false;
@@ -323,6 +347,8 @@ function mountSteady({ root = document, source, mode = 'live', manual = false, c
     els.btnReset.addEventListener('click', () => { reset(); });
     els.btnAgain.addEventListener('click', () => { reset(); start(); });
     els.btnCloseSummary.addEventListener('click', () => { els.summary.hidden = true; });
+
+    paintDiagnostics();
 
     if (simulated) {
         els.simWave.hidden = false;
