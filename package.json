@@ -1,0 +1,22 @@
+{
+  "name": "steady",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Steady: a calm-down game that only counts when your body actually calms down. Built on the Presage SmartSpectra SDK.",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "build": "esbuild renderer.js --bundle --outfile=dist/renderer.bundle.js --platform=browser --format=iife --log-level=warning",
+    "start": "npm run build && electron .",
+    "demo": "npm run build && electron . --demo",
+    "selftest": "npm run build && electron . --demo --quick --capture",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "^3.5.0"
+  },
+  "devDependencies": {
+    "electron": "^43.8.1",
+    "esbuild": "^0.25.0"
+  }
+}

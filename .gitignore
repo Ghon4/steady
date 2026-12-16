@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.selftest/
+.env
+*.log
+.DS_Store
