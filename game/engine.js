@@ -84,6 +84,12 @@ class Engine {
         const dt = Math.min(dtMs, 1000) / 1000;
         this.elapsedMs += dtMs;
 
+        // Prune on every clock tick, not only when another SDK sample arrives.
+        // Otherwise a stopped camera callback leaves the last median alive
+        // indefinitely and the game keeps scoring from an old reading.
+        this.breathing.prune(this.elapsedMs);
+        this.pulse.prune(this.elapsedMs);
+
         if (reading) {
             this.breathing.push(reading.breathingRate, this.elapsedMs);
             this.pulse.push(reading.pulseRate, this.elapsedMs);
