@@ -2,7 +2,7 @@
 
 A calm-down game that reads breathing and pulse from a webcam. Keep breathing between 6 and 12 breaths per minute while the meter fills; a pulse jump during a visual distraction can knock it back.
 
-**Recorded live run:** 12.9 breaths/min, 31% in band, 4/4 distractions survived, largest pulse jump +3 bpm, 4.0 credits used.
+**Recorded run (shown in the demo):** 14% in band, 4/4 distractions survived, largest pulse jump +6 bpm, 4.0 credits used.
 
 ![Recorded live Steady session. Camera preview hidden; breathing, pulse, meter, and the distraction card are visible.](./steady-live-run.gif)
 
@@ -53,7 +53,7 @@ moving camera will not work.
 ## Tests
 
 ```bash
-npm test          # 19 tests over the game engine, the reading helpers and the simulated source
+npm test          # 20 tests over the game engine, the reading helpers and the simulated source
 npm run selftest  # drives a demo session in a real window and writes screenshots to .selftest/
 ```
 
@@ -100,4 +100,3 @@ exactly what happens to the camera data.
 
 MIT for this app's code. The SmartSpectra SDK is proprietary and governed by
 Presage's own terms.
-
