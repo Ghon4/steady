@@ -54,6 +54,19 @@ test('no reading drains slowly instead of filling', () => {
     assert.equal(engine.state().hasReading, false);
 });
 
+test('a stopped signal expires from the rolling median and drains as idle', () => {
+    const engine = new Engine();
+    engine.start(0);
+    engine.update(1000, reading(1000, 9));
+    for (let s = 2; s <= 12; s += 1) {
+        engine.update(s * 1000, null);
+    }
+    const state = engine.state();
+    assert.equal(state.hasReading, false, 'old median must expire without new samples');
+    assert.equal(engine.readingMs, 9000, 'only time with a fresh median counts as measured');
+    assert.ok(engine.meter < 10.35, `meter kept filling on a stale sample: ${engine.meter}`);
+});
+
 test('a pulse jump during a distraction costs the meter once', () => {
     const engine = new Engine();
     const state = run(engine, 40, () => 9, (s) => (s >= 26 && s <= 30 ? 80 : 68));
