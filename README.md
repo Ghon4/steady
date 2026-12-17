@@ -1,16 +1,12 @@
 # Steady
 
-A calm-down game that only counts when your body actually calms down.
+A calm-down game that reads breathing and pulse from a webcam. Keep breathing between 6 and 12 breaths per minute while the meter fills; a pulse jump during a visual distraction can knock it back.
 
-Steady reads your breathing rate and pulse from an ordinary webcam through the
-[Presage SmartSpectra SDK](https://presage.com/smartspectra-sdk), and turns them
-into one two-minute game: keep your breathing inside a band and a meter fills;
-get rattled by a distraction and it drops.
+**Recorded live run:** 12.9 breaths/min, 31% in band, 4/4 distractions survived, largest pulse jump +3 bpm, 4.0 credits used.
 
-![Steady running in demo mode](docs/screenshot.png)
+![Recorded live Steady session. Camera preview hidden; breathing, pulse, meter, and the distraction card are visible.](./steady-live-run.gif)
 
-The screenshot above is demo mode, where the signal is simulated and labelled as
-such on the canvas. The live path uses the camera.
+*Silent preview from a real SmartSpectra run. The camera preview is hidden here; no install is needed to view it.*
 
 ## The rules
 
@@ -104,3 +100,4 @@ exactly what happens to the camera data.
 
 MIT for this app's code. The SmartSpectra SDK is proprietary and governed by
 Presage's own terms.
+
