@@ -1,5 +1,6 @@
 # Steady
 
+![tests](https://github.com/Ghon4/steady/actions/workflows/tests.yml/badge.svg)
 A calm-down game that reads breathing and pulse from a webcam. Keep breathing between 6 and 12 breaths per minute while the meter fills; a pulse jump during a visual distraction can knock it back.
 
 **Recorded run (shown in the demo):** 14% in band, 4/4 distractions survived, largest pulse jump +6 bpm, 4.0 credits used.
